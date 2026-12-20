@@ -4,7 +4,7 @@
 window.CONFIG = {
   // URL de l'application Web Apps Script (se termine par /exec).
   // Voir GUIDE_DEPLOIEMENT.md, étape 3.
-  APPS_SCRIPT_URL: "https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuqmAPcQv8Q2TbqP6gtnYDAMEuvyLKVJUa0fnuTfXB-j_LYiSs8HyNmOOiQ2UiBcQ1mJM3ARODcbcjiGr9FDgMYWsAGz0ZSzSwLFwL8pDF4AcmOGCtouPSEWlG8jGIAISOlrYW8leJDPSyk7yxicQJbWv_wIW9DrhbrccIFrXeWvMpD3kcbcpmLQpCuzT5Jsx6-NCGMMM2Qux-VZiyWjcMCa4-oMiPmtmmsAdsOdc_cne4IQgNau6WhZBFJdO4_LpArQeZ3zATmkEyqF8F8&lib=MCoNjuMGGlzFr4iB6Fwu48GpAIjyZx7EE",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyEI3RKpmKDEJk3ajnkMWA9MgIBkA-X4A_1r48-QXoSeUOHl7NVWJAtw_7jaOyKgQ/exec",
 
   // Jeton partagé : doit être identique à JETON dans Code.gs.
   // Il bloque les robots génériques, pas un attaquant motivé.
