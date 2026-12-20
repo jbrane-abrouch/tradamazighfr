@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasuqqilt · Collecte de traductions amazigh–français</title>
+<meta name="description" content="Contribuez à un corpus libre de traductions entre l'amazigh et le français pour la recherche en traduction automatique.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tifinagh&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="entete">
+  <div class="marque"><span class="tif">ⵜⴰⵙⵓⵇⵇⵉⵍⵜ</span> <span>Tasuqqilt</span></div>
+  <nav>
+    <button class="lien" id="btn-profil" hidden>Mon profil</button>
+    <a class="lien" href="#apropos" id="lien-apropos">À propos</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ========== 1. Accueil et consentement ========== -->
+  <section id="ecran-consentement" class="ecran carte">
+    <h1>Aidez la traduction automatique de l'amazigh</h1>
+    <p>Ce site recueille des traductions entre l'<strong>amazigh</strong> (en Tifinagh ou en caractères latins) et le <strong>français</strong>. Elles serviront à entraîner et à évaluer des systèmes de traduction automatique dans un projet de recherche universitaire.</p>
+
+    <h2>Avant de commencer</h2>
+    <ul class="points">
+      <li><strong>Ce que nous enregistrons :</strong> vos traductions, un identifiant anonyme créé par votre navigateur, et les informations de profil que vous choisissez de donner (variété, écriture, région, niveau). Aucun nom, courriel ou adresse IP n'est enregistré.</li>
+      <li><strong>Licence :</strong> vos traductions seront publiées sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">Creative Commons Attribution 4.0 (CC BY 4.0)</a>. Toute personne pourra les réutiliser, y compris pour entraîner des modèles, en citant le projet. Si vous donnez un pseudonyme, il pourra apparaître dans la liste des contributeurs.</li>
+      <li><strong>Phrases françaises :</strong> elles viennent de <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR) ; leur auteur est indiqué sous chaque phrase.</li>
+      <li><strong>Écrivez vous-même :</strong> n'utilisez pas de traducteur automatique et ne copiez pas de textes protégés.</li>
+      <li><strong>Retrait :</strong> vous pouvez demander la suppression de vos contributions en écrivant à <span class="contact"></span> avec votre identifiant de contributeur.</li>
+    </ul>
+
+    <label class="case"><input type="checkbox" id="cb-age"> J'ai 18 ans ou plus (ou l'accord d'un parent ou tuteur).</label>
+    <label class="case"><input type="checkbox" id="cb-consent"> J'accepte que mes traductions soient enregistrées et publiées sous licence CC BY 4.0, et je certifie qu'elles sont mon propre travail.</label>
+    <button id="btn-accepter" class="principal" disabled>J'accepte et je continue</button>
+  </section>
+
+  <!-- ========== 2. Profil et choix de la tâche ========== -->
+  <section id="ecran-profil" class="ecran carte" hidden>
+    <h1>Votre profil et votre tâche</h1>
+    <form id="form-profil" novalidate>
+      <fieldset>
+        <legend>Quelle traduction voulez-vous faire ?</legend>
+        <div class="choix-taches">
+          <label class="tuile"><input type="radio" name="tache" value="fr2ber" checked>
+            <span class="tuile-titre">Français → Amazigh</span>
+            <span class="tuile-texte">Nous vous proposons des phrases françaises, vous les traduisez en amazigh.</span></label>
+          <label class="tuile"><input type="radio" name="tache" value="ber2fr">
+            <span class="tuile-titre">Amazigh → Français</span>
+            <span class="tuile-texte">Vous écrivez une phrase de votre parler, puis vous la traduisez en français.</span></label>
+        </div>
+      </fieldset>
+
+      <div class="grille">
+        <label>Variété d'amazigh que vous écrivez <span class="req">*</span>
+          <select id="p-variete" required>
+            <option value="">— Choisir —</option>
+            <option value="zgh">Tamazight standard marocain (IRCAM)</option>
+            <option value="shi">Tachelhit (Souss, Anti-Atlas)</option>
+            <option value="tzm">Tamazight du Moyen Atlas / Atlas central</option>
+            <option value="rif">Tarifit (Rif)</option>
+            <option value="kab">Taqbaylit (kabyle)</option>
+            <option value="shy">Tachawit (chaoui)</option>
+            <option value="taq">Tamasheq / Tamahaq (touareg)</option>
+            <option value="autre">Autre (préciser dans « Région »)</option>
+          </select></label>
+        <label>Écriture <span class="req">*</span>
+          <select id="p-ecriture" required>
+            <option value="">— Choisir —</option>
+            <option value="tfng">Tifinagh (ⵜⵉⴼⵉⵏⴰⵖ)</option>
+            <option value="latn">Latin (tifinaɣ)</option>
+          </select></label>
+        <label>Votre niveau en amazigh <span class="req">*</span>
+          <select id="p-niveau" required>
+            <option value="">— Choisir —</option>
+            <option value="maternelle">Langue maternelle</option>
+            <option value="courant">Courant</option>
+            <option value="intermediaire">Intermédiaire</option>
+            <option value="apprenant">Apprenant·e</option>
+          </select></label>
+        <label>Région ou ville d'origine du parler (facultatif)
+          <input id="p-region" maxlength="60" placeholder="ex. Agadir, Khénifra, Nador"></label>
+        <label>Pseudonyme public (facultatif)
+          <input id="p-pseudo" maxlength="40" placeholder="laisser vide pour rester anonyme"></label>
+        <label>Formation en amazigh (facultatif)
+          <select id="p-formation">
+            <option value="">— Non précisé —</option>
+            <option value="aucune">Aucune, usage oral et familial</option>
+            <option value="ecole">Cours à l'école ou en association</option>
+            <option value="universite">Études universitaires en amazigh</option>
+            <option value="enseignant">Enseignant·e ou traducteur·rice</option>
+          </select></label>
+      </div>
+      <p class="petit">Votre identifiant anonyme : <code id="aff-id"></code></p>
+      <p class="erreur" id="err-profil" hidden></p>
+      <button type="submit" class="principal">Commencer</button>
+    </form>
+  </section>
+
+  <!-- ========== 3. Traduction ========== -->
+  <section id="ecran-travail" class="ecran" hidden>
+    <div class="barre-tache">
+      <span id="aff-tache" class="pastille"></span>
+      <span id="aff-variete" class="pastille discret"></span>
+      <span class="compteur">Envoyées : <strong id="compteur">0</strong></span>
+      <button class="lien" id="btn-changer">Changer de tâche</button>
+    </div>
+
+    <div class="carte">
+      <!-- Source française (tâche fr2ber) -->
+      <div id="bloc-source-fr">
+        <div class="etiquette">Phrase française <span id="badge-double" class="badge" hidden title="Cette phrase est traduite par plusieurs personnes pour mesurer l'accord entre traducteurs.">traduite par plusieurs personnes</span></div>
+        <p id="phrase-fr" class="phrase"></p>
+        <p class="credit">Source : <a id="lien-source" target="_blank" rel="noopener">Tatoeba</a>, par <span id="auteur-source"></span> · CC BY 2.0 FR</p>
+      </div>
+
+      <!-- Saisie amazighe -->
+      <label class="etiquette" for="saisie-ber" id="lab-ber">Votre traduction en amazigh</label>
+      <textarea id="saisie-ber" rows="3" maxlength="400" autocomplete="off" spellcheck="false"></textarea>
+      <div class="claviers">
+        <button type="button" class="lien" id="btn-clavier">Afficher le clavier</button>
+      </div>
+      <div id="clavier" class="clavier" hidden></div>
+
+      <!-- Saisie française (tâche ber2fr) -->
+      <div id="bloc-cible-fr" hidden>
+        <label class="etiquette" for="saisie-fr">Traduction en français</label>
+        <textarea id="saisie-fr" rows="3" maxlength="400" autocomplete="off"></textarea>
+        <label>Thème (facultatif)
+          <select id="theme">
+            <option value="">— Non précisé —</option>
+            <option>Vie quotidienne</option><option>Famille</option><option>Nourriture</option>
+            <option>Santé</option><option>Travail</option><option>École</option>
+            <option>Agriculture et nature</option><option>Voyage et ville</option>
+            <option>Administration</option><option>Proverbe ou expression</option>
+          </select></label>
+      </div>
+
+      <!-- Piège à robots : invisible pour les humains -->
+      <div class="piege" aria-hidden="true"><label>Site web <input id="site-web" tabindex="-1" autocomplete="off"></label></div>
+
+      <label class="etiquette" for="remarque">Remarque (facultatif)</label>
+      <input id="remarque" maxlength="200" placeholder="ex. plusieurs traductions possibles, mot emprunté, doute…">
+
+      <p class="erreur" id="err-travail" hidden></p>
+      <p class="succes" id="ok-travail" hidden></p>
+
+      <div class="actions">
+        <button id="btn-envoyer" class="principal">Envoyer</button>
+        <button id="btn-passer" class="secondaire">Autre phrase</button>
+        <button id="btn-signaler" class="secondaire discret">Phrase à signaler</button>
+      </div>
+    </div>
+
+    <details class="carte conseils">
+      <summary>Conseils de traduction</summary>
+      <ul>
+        <li>Traduisez le sens, comme vous le diriez naturellement dans votre parler.</li>
+        <li>Si la phrase contient un prénom étranger (Tom, Marie), vous pouvez le garder ou le remplacer par un prénom amazigh.</li>
+        <li>Si un mot n'a pas d'équivalent, utilisez le mot que vous employez réellement, même emprunté, et signalez-le en remarque.</li>
+        <li>En Tifinagh, suivez l'orthographe de l'IRCAM si vous la connaissez. En latin, utilisez les lettres ɣ ɛ ḥ ṛ ṣ ṭ ḍ ẓ č ǧ (clavier ci-dessus).</li>
+        <li>Passez sans hésiter une phrase que vous ne savez pas traduire.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ========== À propos ========== -->
+  <section id="apropos" class="carte apropos">
+    <h2>À propos du projet</h2>
+    <p>Projet de recherche universitaire sur la traduction automatique entre l'amazigh et le français. Les données recueillies forment un corpus parallèle publié sous licence libre, avec la liste des contributeurs qui le souhaitent.</p>
+    <p>Contact : <span class="contact"></span></p>
+  </section>
+</main>
+
+<footer class="pied">Contributions sous CC BY 4.0 · Phrases françaises : Tatoeba (CC BY 2.0 FR)</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

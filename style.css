@@ -1,0 +1,66 @@
+[hidden]{display:none!important}
+:root{
+  --fond:#f6f3ee; --carte:#fff; --texte:#1f1d1a; --doux:#6b665e; --bord:#e2ddd4;
+  --accent:#1f6f5c; --accent-fonce:#174f42; --jaune:#e8b53a; --rouge:#b3261e; --vert:#2e7d32;
+  --rayon:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans","Noto Sans Tifinagh",system-ui,sans-serif;background:var(--fond);color:var(--texte);line-height:1.55}
+.tif,textarea,.phrase,.touche{font-family:"Noto Sans Tifinagh","Noto Sans",system-ui,sans-serif}
+a{color:var(--accent)}
+.entete{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1.2rem;background:var(--accent);color:#fff}
+.entete .lien,.entete a{color:#fff}
+.marque{font-weight:700;font-size:1.15rem}
+.marque .tif{color:var(--jaune);margin-right:.3rem}
+nav{display:flex;gap:1rem;align-items:center}
+main{max-width:760px;margin:0 auto;padding:1rem}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:var(--rayon);padding:1.3rem;margin-bottom:1rem}
+h1{font-size:1.45rem;margin-top:0}
+h2{font-size:1.1rem}
+.points li{margin-bottom:.45rem}
+.case{display:flex;gap:.6rem;align-items:flex-start;margin:.7rem 0}
+.case input{margin-top:.35rem}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid transparent;padding:.6rem 1.1rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+.principal{background:var(--accent);color:#fff}
+.principal:hover:not(:disabled){background:var(--accent-fonce)}
+.secondaire{background:#fff;border-color:var(--bord);color:var(--texte)}
+.secondaire:hover{border-color:var(--accent)}
+.discret{color:var(--doux)}
+.lien{background:none;border:none;padding:0;color:var(--accent);text-decoration:underline}
+fieldset{border:none;padding:0;margin:0 0 1rem}
+legend{font-weight:600;margin-bottom:.5rem}
+.choix-taches{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.tuile{display:flex;flex-direction:column;border:2px solid var(--bord);border-radius:var(--rayon);padding:.9rem;cursor:pointer}
+.tuile input{position:absolute;opacity:0}
+.tuile:has(input:checked){border-color:var(--accent);background:#eef6f3}
+.tuile:has(input:focus-visible){outline:2px solid var(--accent)}
+.tuile-titre{font-weight:700}
+.tuile-texte{font-size:.9rem;color:var(--doux)}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+label{display:block;font-size:.93rem}
+select,input:not([type=checkbox]):not([type=radio]),textarea{width:100%;font:inherit;padding:.55rem;border:1px solid var(--bord);border-radius:8px;background:#fff;margin-top:.25rem}
+textarea{font-size:1.2rem;resize:vertical}
+.req{color:var(--rouge)}
+.petit{font-size:.85rem;color:var(--doux)}
+.erreur{color:var(--rouge);font-weight:600}
+.succes{color:var(--vert);font-weight:600}
+.barre-tache{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.8rem}
+.pastille{background:var(--accent);color:#fff;border-radius:99px;padding:.2rem .8rem;font-size:.9rem}
+.pastille.discret{background:#fff;color:var(--texte);border:1px solid var(--bord)}
+.compteur{margin-left:auto;font-size:.9rem}
+.etiquette{font-weight:600;font-size:.9rem;color:var(--doux);margin:.8rem 0 .2rem;display:block}
+.phrase{font-size:1.45rem;margin:.2rem 0 .4rem}
+.credit{font-size:.8rem;color:var(--doux);margin:0 0 .5rem}
+.badge{background:var(--jaune);color:#3a2c00;border-radius:99px;padding:.05rem .55rem;font-size:.75rem;margin-left:.4rem}
+.claviers{margin:.3rem 0}
+.clavier{display:flex;flex-wrap:wrap;gap:.3rem;padding:.6rem;background:#f1ede6;border-radius:8px}
+.touche{min-width:2.4rem;padding:.4rem .5rem;font-size:1.2rem;background:#fff;border:1px solid var(--bord);border-radius:6px}
+.touche:hover{border-color:var(--accent)}
+.touche.large{min-width:5rem;font-size:.9rem;font-family:"Noto Sans",sans-serif}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.piege{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.conseils summary{cursor:pointer;font-weight:600}
+.apropos{font-size:.92rem}
+.pied{text-align:center;font-size:.8rem;color:var(--doux);padding:1.5rem}
+@media (max-width:600px){.grille,.choix-taches{grid-template-columns:1fr}.phrase{font-size:1.2rem}}
