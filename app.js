@@ -23,7 +23,7 @@
   etat.compteur = etat.compteur || 0;
 
   var $ = function (id) { return document.getElementById(id); };
-  var phrases = [], stats = {}, file = [], courante = null, debut = 0, envoiEnCours = false;
+  var stats = {}, file = [], courante = null, debut = 0, envoiEnCours = false;
 
   document.querySelectorAll(".contact").forEach(function (e) { e.textContent = C.CONTACT || ""; });
   $("aff-id").textContent = etat.id;
@@ -80,8 +80,9 @@
 
   // ---------- Navigation entre écrans ----------
   function montrer(nom) {
-    ["consentement", "profil", "travail"].forEach(function (n) { $("ecran-" + n).hidden = n !== nom; });
+    ["consentement", "profil", "travail", "mes"].forEach(function (n) { $("ecran-" + n).hidden = n !== nom; });
     $("btn-profil").hidden = nom === "consentement";
+    $("btn-mes").hidden = nom === "consentement";
     window.scrollTo(0, 0);
   }
 
@@ -121,22 +122,23 @@
   // ---------- Clavier virtuel ----------
   var TIF = ["ⴰ","ⴱ","ⴳ","ⴳⵯ","ⴷ","ⴹ","ⴻ","ⴼ","ⴽ","ⴽⵯ","ⵀ","ⵃ","ⵄ","ⵅ","ⵇ","ⵉ","ⵊ","ⵍ","ⵎ","ⵏ","ⵓ","ⵔ","ⵕ","ⵖ","ⵙ","ⵚ","ⵛ","ⵜ","ⵟ","ⵡ","ⵢ","ⵣ","ⵥ","ⵯ"];
   var LAT = ["ɣ","ɛ","ḥ","ṛ","ṣ","ṭ","ḍ","ẓ","č","ǧ","ʷ","ɣ".toUpperCase(),"Ɛ","Ḥ","Ṛ","Ṣ","Ṭ","Ḍ","Ẓ","Č","Ǧ"];
-  function construireClavier() {
-    var k = $("clavier"); k.innerHTML = "";
-    var lettres = (etat.profil && etat.profil.ecriture === "latn") ? LAT : TIF;
-    lettres.forEach(function (l) { k.appendChild(touche(l, l)); });
-    k.appendChild(touche("espace", " ", true));
-    k.appendChild(touche("⌫ effacer", null, true));
+  // Construit un clavier (Tifinagh ou latin) qui écrit dans le champ « cible ».
+  function remplirClavier(k, ecriture, cible) {
+    k.innerHTML = "";
+    (ecriture === "latn" ? LAT : TIF).forEach(function (l) { k.appendChild(touche(l, l, false, cible)); });
+    k.appendChild(touche("espace", " ", true, cible));
+    k.appendChild(touche("⌫ effacer", null, true, cible));
   }
-  function touche(lib, val, large) {
+  function construireClavier() { remplirClavier($("clavier"), etat.profil && etat.profil.ecriture, $("saisie-ber")); }
+  function touche(lib, val, large, cible) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "touche" + (large ? " large" : ""); b.textContent = lib;
     b.addEventListener("mousedown", function (e) { e.preventDefault(); }); // garder le curseur
-    b.addEventListener("click", function () { inserer(val); });
+    b.addEventListener("click", function () { inserer(cible, val); });
     return b;
   }
-  function inserer(val) {
-    var t = $("saisie-ber"), d = t.selectionStart, f = t.selectionEnd;
+  function inserer(t, val) {
+    var d = t.selectionStart, f = t.selectionEnd;
     if (val === null) { // effacer
       if (d === f && d > 0) d = d - Array.from(t.value.slice(0, d)).slice(-1)[0].length;
       t.value = t.value.slice(0, d) + t.value.slice(f); t.setSelectionRange(d, d);
@@ -151,9 +153,11 @@
   });
 
   // ---------- Données ----------
-  function chargerPhrases() {
-    if (phrases.length) return Promise.resolve();
-    return fetch("data/phrases.json").then(function (r) { return r.json(); }).then(function (d) { phrases = d; });
+  var SOURCES = { fr2ber: "data/phrases.json", mot: "data/mots.json" };
+  var listes = {};
+  function chargerListe(tache) {
+    if (listes[tache]) return Promise.resolve();
+    return fetch(SOURCES[tache]).then(function (r) { return r.json(); }).then(function (d) { listes[tache] = d; });
   }
   function chargerStats() {
     if (!urlOk()) return Promise.resolve();
@@ -165,12 +169,12 @@
   function urlOk() { return C.APPS_SCRIPT_URL && /^https:\/\/script\.google\.com\//.test(C.APPS_SCRIPT_URL); }
   function melanger(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
 
-  // Priorité : phrases « doubles » pas encore assez traduites, puis phrases jamais traduites,
-  // puis le reste. Les phrases déjà faites par ce navigateur sont exclues.
-  function construireFile() {
+  // Priorité : éléments « doubles » pas encore assez traduits, puis éléments jamais traduits,
+  // puis le reste. Les éléments déjà faits par ce navigateur sont exclus.
+  function construireFile(liste) {
     var faites = new Set(etat.faites), cible = C.CIBLE_DOUBLE || 3;
     var doubles = [], neuves = [], autres = [];
-    phrases.forEach(function (p) {
+    liste.forEach(function (p) {
       if (faites.has(p.id)) return;
       var n = stats[p.id] || 0;
       if (p.double && n < cible) doubles.push(p);
@@ -178,7 +182,7 @@
       else if (!p.double) autres.push(p);
     });
     melanger(doubles); melanger(neuves); melanger(autres);
-    // On intercale environ une phrase double toutes les quatre phrases.
+    // On intercale environ un élément double sur quatre.
     var res = [], i = 0;
     while (doubles.length || neuves.length) {
       if (doubles.length && (i % 4 === 0 || !neuves.length)) res.push(doubles.shift());
@@ -190,38 +194,54 @@
 
   // ---------- 3. Travail ----------
   var NOMS_VARIETE = { zgh: "Tamazight standard", shi: "Tachelhit", tzm: "Tamazight Atlas central", rif: "Tarifit", kab: "Taqbaylit", shy: "Tachawit", taq: "Touareg", autre: "Autre variété" };
+  var NOMS_TACHE = { fr2ber: "Phrases proposées", mot: "Mots proposés", fr_libre: "Ma phrase française → amazigh", ber2fr: "Ma phrase amazighe → français" };
+  function proposee() { return etat.tache === "fr2ber" || etat.tache === "mot"; }
+
   function demarrerTravail() {
-    var p = etat.profil;
-    $("aff-tache").textContent = etat.tache === "fr2ber" ? "Français → Amazigh" : "Amazigh → Français";
+    var p = etat.profil, t = etat.tache, prop = proposee();
+    $("aff-tache").textContent = NOMS_TACHE[t];
     $("aff-variete").textContent = NOMS_VARIETE[p.variete] + " · " + (p.ecriture === "tfng" ? "Tifinagh" : "Latin");
-    var fr2ber = etat.tache === "fr2ber";
-    $("bloc-source-fr").hidden = !fr2ber;
-    $("bloc-cible-fr").hidden = fr2ber;
-    $("btn-passer").hidden = !fr2ber;
-    $("btn-signaler").hidden = !fr2ber;
-    $("lab-ber").textContent = fr2ber ? "Votre traduction en amazigh" : "Votre phrase en amazigh (écrite par vous)";
+    $("bloc-source-fr").hidden = !prop;
+    $("bloc-cible-fr").hidden = prop;
+    // Phrase française libre : le champ français passe avant le champ amazigh.
+    var carte = $("lab-ber").parentNode;
+    if (t === "fr_libre") carte.insertBefore($("bloc-cible-fr"), $("lab-ber"));
+    else carte.insertBefore($("bloc-cible-fr"), $("remarque").previousElementSibling.previousElementSibling);
+    $("lab-fr").textContent = t === "fr_libre" ? "Votre phrase en français (écrite par vous)" : "Traduction en français";
+    $("btn-passer").hidden = !prop;
+    $("btn-signaler").hidden = !prop;
+    $("btn-passer").textContent = t === "mot" ? "Autre mot" : "Autre phrase";
+    $("btn-signaler").textContent = t === "mot" ? "Mot à signaler" : "Phrase à signaler";
+    $("lab-source").textContent = t === "mot" ? "Mot français" : "Phrase française";
+    $("credit-source").hidden = t === "mot";
+    $("lab-ber").textContent = t === "mot" ? "Le mot en amazigh" : (t === "ber2fr" ? "Votre phrase en amazigh (écrite par vous)" : "Votre traduction en amazigh");
+    $("saisie-ber").rows = t === "mot" ? 1 : 3;
     $("saisie-ber").placeholder = p.ecriture === "tfng" ? "ⴰⵔⴰ ⵙ ⵜⴼⵉⵏⴰⵖ…" : "Aru s tlatinit…";
-    $("saisie-ber").dir = "ltr";
     construireClavier();
     $("clavier").hidden = p.ecriture !== "tfng";
     $("btn-clavier").textContent = $("clavier").hidden ? "Afficher le clavier" : "Masquer le clavier";
+    $("ok-travail").hidden = true; $("err-travail").hidden = true;
     montrer("travail");
-    if (fr2ber) {
-      $("phrase-fr").textContent = "Chargement…";
-      Promise.all([chargerPhrases(), chargerStats()]).then(function () { construireFile(); suivante(); })
-        .catch(function () { erreur("Impossible de charger les phrases. Rechargez la page."); });
-    } else { nouvelleSaisie(); }
+    if (prop) {
+      $("phrase-fr").textContent = "Chargement…"; $("btn-envoyer").disabled = true;
+      Promise.all([chargerListe(t), chargerStats()]).then(function () { construireFile(listes[t]); suivante(); })
+        .catch(function () { erreur("Impossible de charger la liste. Rechargez la page."); });
+    } else { courante = null; nouvelleSaisie(); }
   }
 
   function suivante() {
     courante = file.shift() || null;
     if (!courante) {
-      $("phrase-fr").textContent = "Merci ! Vous avez traité toutes les phrases disponibles.";
+      $("phrase-fr").textContent = "Merci ! Vous avez traité tous les éléments disponibles.";
       $("btn-envoyer").disabled = true; return;
     }
     $("phrase-fr").textContent = courante.fr;
-    $("lien-source").href = "https://tatoeba.org/fr/sentences/show/" + courante.id.replace("tat-", "");
-    $("auteur-source").textContent = courante.auteur;
+    if (etat.tache === "fr2ber") {
+      $("lien-source").href = "https://tatoeba.org/fr/sentences/show/" + courante.id.replace("tat-", "");
+      $("auteur-source").textContent = courante.auteur;
+    }
+    $("badge-cat").hidden = !courante.categorie;
+    $("badge-cat").textContent = courante.categorie || "";
     $("badge-double").hidden = !courante.double;
     nouvelleSaisie();
   }
@@ -229,7 +249,7 @@
     $("saisie-ber").value = ""; $("saisie-fr").value = ""; $("remarque").value = "";
     $("btn-envoyer").disabled = false;
     debut = Date.now();
-    $("saisie-ber").focus();
+    (etat.tache === "fr_libre" ? $("saisie-fr") : $("saisie-ber")).focus();
   }
   function erreur(m) { $("err-travail").textContent = m; $("err-travail").hidden = false; $("ok-travail").hidden = true; }
   function succes(m) { $("ok-travail").textContent = m; $("ok-travail").hidden = false; $("err-travail").hidden = true; }
@@ -242,41 +262,40 @@
     return tif || lat ? "mixte" : "aucune";
   }
 
-  function verifier(ber, fr) {
-    if (ber.length < 2) return "Écrivez la phrase en amazigh.";
-    var ec = ecritureDetectee(ber), voulu = etat.profil.ecriture;
-    if (ec !== voulu) return voulu === "tfng"
-      ? "Votre profil indique le Tifinagh, mais le texte contient des lettres latines. Utilisez le clavier Tifinagh ou changez d'écriture dans votre profil."
-      : "Votre profil indique l'écriture latine, mais le texte contient du Tifinagh. Changez d'écriture dans votre profil si besoin.";
-    if (etat.tache === "fr2ber" && courante && ber.toLowerCase() === courante.fr.toLowerCase()) return "La traduction est identique à la phrase française.";
-    if (etat.tache === "ber2fr") {
-      if (fr.length < 2) return "Écrivez la traduction en français.";
-      if (fr.toLowerCase() === ber.toLowerCase()) return "La traduction est identique à la phrase amazighe.";
-    }
+  // Contrôles communs à l'envoi et à la modification.
+  function verifierCouple(tache, ber, fr, ecriture) {
+    var min = tache === "mot" ? 1 : 2;
+    if (ber.length < min) return tache === "mot" ? "Écrivez le mot en amazigh." : "Écrivez la phrase en amazigh.";
+    if (ecritureDetectee(ber) !== ecriture) return ecriture === "tfng"
+      ? "L'écriture choisie est le Tifinagh, mais le texte contient des lettres latines. Utilisez le clavier Tifinagh ou changez d'écriture dans votre profil."
+      : "L'écriture choisie est l'écriture latine, mais le texte contient du Tifinagh. Changez d'écriture dans votre profil si besoin.";
+    if (fr.length < min) return "Écrivez le texte en français.";
+    if (/[\u2D30-\u2D7F]/.test(fr)) return "Le texte français contient des lettres Tifinagh.";
+    if (fr.toLowerCase() === ber.toLowerCase()) return "Le texte amazigh est identique au texte français.";
     return null;
   }
 
   function envoyer(type) {
     if (envoiEnCours) return;
     if (!urlOk()) { erreur("Le site n'est pas encore relié à Google Sheets (APPS_SCRIPT_URL dans config.js)."); return; }
+    var prop = proposee();
     var ber = $("saisie-ber").value.trim().replace(/\s+/g, " ");
-    var fr = $("saisie-fr").value.trim().replace(/\s+/g, " ");
-    if (type === "traduction") { var m = verifier(ber, fr); if (m) { erreur(m); return; } }
+    var fr = prop && courante ? courante.fr : $("saisie-fr").value.trim().replace(/\s+/g, " ");
+    if (type === "traduction") { var m = verifierCouple(etat.tache, ber, fr, etat.profil.ecriture); if (m) { erreur(m); return; } }
     var p = etat.profil;
     var donnees = {
       cle: etat.cle || "",
       piege: $("site-web").value,
       type: type,                                   // traduction | signalement
-      tache: etat.tache,                            // fr2ber | ber2fr
+      tache: etat.tache,                            // fr2ber | mot | fr_libre | ber2fr
       id_contributeur: etat.id,
       pseudo: p.pseudo, variete: p.variete, ecriture: p.ecriture, niveau: p.niveau,
       region: p.region, formation: p.formation,
-      id_phrase: etat.tache === "fr2ber" && courante ? courante.id : "",
-      double: !!(etat.tache === "fr2ber" && courante && courante.double),
-      francais: etat.tache === "fr2ber" && courante ? courante.fr : fr,
+      id_phrase: prop && courante ? courante.id : "",
+      double: !!(prop && courante && courante.double),
+      francais: fr,
       amazigh: ber,
-      ecriture_detectee: ber ? ecritureDetectee(ber) : "",
-      theme: etat.tache === "ber2fr" ? $("theme").value : "",
+      theme: prop ? "" : $("theme").value,
       remarque: $("remarque").value.trim(),
       duree_s: Math.round((Date.now() - debut) / 1000),
       consentement: etat.consentement ? etat.consentement.version : ""
@@ -288,11 +307,11 @@
           if (rep.code === "cle") { delete etat.cle; delete etat.courriel_masque; sauver(); }
           erreur(rep.message || "Envoi refusé."); $("btn-envoyer").disabled = false; return;
         }
-        if (courante && etat.tache === "fr2ber") etat.faites.push(courante.id);
+        if (courante && prop) etat.faites.push(courante.id);
         if (type === "traduction") { etat.compteur++; $("compteur").textContent = etat.compteur; }
         sauver();
-        succes(type === "traduction" ? "Merci, traduction enregistrée." : "Merci, phrase signalée.");
-        if (etat.tache === "fr2ber") suivante(); else nouvelleSaisie();
+        succes(type === "traduction" ? "Merci, traduction enregistrée." : "Merci, c'est signalé.");
+        if (prop) suivante(); else nouvelleSaisie();
       })
       .catch(function () { erreur("Échec de l'envoi. Vérifiez votre connexion et réessayez."); $("btn-envoyer").disabled = false; })
       .then(function () { envoiEnCours = false; });
@@ -301,10 +320,93 @@
   $("btn-envoyer").addEventListener("click", function () { envoyer("traduction"); });
   $("btn-signaler").addEventListener("click", function () { envoyer("signalement"); });
   $("btn-passer").addEventListener("click", function () {
-    if (courante) { file.push(courante); } // la phrase revient plus tard
+    if (courante) { file.push(courante); } // l'élément revient plus tard
     $("ok-travail").hidden = true; $("err-travail").hidden = true; suivante();
   });
   $("saisie-ber").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) envoyer("traduction"); });
+
+  // ---------- 4. Mes contributions ----------
+  function msgMes(m, ok) {
+    $("err-mes").hidden = !!ok || !m; $("ok-mes").hidden = !ok;
+    $(ok ? "ok-mes" : "err-mes").textContent = m || "";
+  }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+
+  function ouvrirMes() {
+    montrer("mes"); msgMes("");
+    var liste = $("liste-mes"); liste.innerHTML = "";
+    if (!urlOk()) { msgMes("Le site n'est pas encore relié à Google Sheets."); return; }
+    liste.appendChild(el("p", "petit", "Chargement…"));
+    appel({ action: "mesEnvois", id_contributeur: etat.id, cle: etat.cle || "" }).then(function (r) {
+      liste.innerHTML = "";
+      if (!r.ok) {
+        if (r.code === "cle") { delete etat.cle; delete etat.courriel_masque; sauver(); }
+        msgMes(r.message || "Impossible de charger vos contributions."); return;
+      }
+      if (!r.envois.length) { liste.appendChild(el("p", "petit", "Vous n'avez encore rien envoyé depuis cet identifiant.")); return; }
+      r.envois.forEach(function (e) { liste.appendChild(carteEnvoi(e)); });
+    }).catch(function () { liste.innerHTML = ""; msgMes("Échec du chargement. Vérifiez votre connexion."); });
+  }
+
+  function carteEnvoi(e) {
+    var c = el("div", "envoi");
+    var date = new Date(e.date);
+    c.appendChild(el("div", "meta", (NOMS_TACHE[e.tache] || e.tache) + " · " + (NOMS_VARIETE[e.variete] || e.variete) + " · " +
+      (isNaN(date) ? "" : date.toLocaleDateString("fr-FR")) + (e.modifie ? " · modifié" : "")));
+    var vue = el("div");
+    vue.appendChild(el("p", "fr", e.francais));
+    vue.appendChild(el("p", "ber", e.amazigh));
+    if (e.remarque) vue.appendChild(el("p", "petit", "Remarque : " + e.remarque));
+    var act = el("div", "actions");
+    var bMod = el("button", "secondaire", "Modifier"), bSup = el("button", "secondaire discret", "Supprimer");
+    act.appendChild(bMod); act.appendChild(bSup); vue.appendChild(act);
+    c.appendChild(vue);
+
+    var edition = el("div"); edition.hidden = true;
+    var libre = e.tache === "fr_libre" || e.tache === "ber2fr";
+    var tFr = el("textarea"); tFr.rows = 2; tFr.maxLength = 400; tFr.value = e.francais;
+    var tBer = el("textarea"); tBer.rows = 2; tBer.maxLength = 400; tBer.value = e.amazigh; tBer.spellcheck = false;
+    var tRem = el("input"); tRem.maxLength = 200; tRem.value = e.remarque || ""; tRem.placeholder = "Remarque (facultatif)";
+    if (libre) { edition.appendChild(el("label", "etiquette", "Français")); edition.appendChild(tFr); }
+    else edition.appendChild(el("p", "fr", e.francais));
+    edition.appendChild(el("label", "etiquette", "Amazigh")); edition.appendChild(tBer);
+    var kb = el("div", "clavier"); remplirClavier(kb, e.ecriture, tBer); edition.appendChild(kb);
+    edition.appendChild(el("label", "etiquette", "Remarque")); edition.appendChild(tRem);
+    var act2 = el("div", "actions");
+    var bOk = el("button", "principal", "Enregistrer"), bAnn = el("button", "secondaire", "Annuler");
+    act2.appendChild(bOk); act2.appendChild(bAnn); edition.appendChild(act2);
+    c.appendChild(edition);
+
+    bMod.addEventListener("click", function () { vue.hidden = true; edition.hidden = false; tBer.focus(); });
+    bAnn.addEventListener("click", function () { vue.hidden = false; edition.hidden = true; });
+    bOk.addEventListener("click", function () {
+      var ber = tBer.value.trim().replace(/\s+/g, " "), fr = libre ? tFr.value.trim().replace(/\s+/g, " ") : e.francais;
+      var m = verifierCouple(e.tache, ber, fr, e.ecriture); if (m) { msgMes(m); return; }
+      bOk.disabled = true;
+      appel({ action: "modifier", id_contributeur: etat.id, cle: etat.cle || "", id_envoi: e.id_envoi, amazigh: ber, francais: fr, remarque: tRem.value.trim() })
+        .then(function (r) {
+          if (!r.ok) { msgMes(r.message || "Modification refusée."); return; }
+          msgMes("Modification enregistrée.", true); ouvrirMes();
+        }).catch(function () { msgMes("Échec de l'envoi. Vérifiez votre connexion."); })
+        .then(function () { bOk.disabled = false; });
+    });
+    // Suppression en deux temps, sans fenêtre de confirmation du navigateur.
+    bSup.addEventListener("click", function () {
+      if (bSup.dataset.confirme !== "1") { bSup.dataset.confirme = "1"; bSup.textContent = "Confirmer la suppression"; return; }
+      bSup.disabled = true;
+      appel({ action: "supprimer", id_contributeur: etat.id, cle: etat.cle || "", id_envoi: e.id_envoi })
+        .then(function (r) {
+          if (!r.ok) { msgMes(r.message || "Suppression refusée."); bSup.disabled = false; return; }
+          msgMes("Envoi supprimé.", true); c.remove();
+          if (etat.compteur > 0) { etat.compteur--; sauver(); $("compteur").textContent = etat.compteur; }
+        }).catch(function () { msgMes("Échec de l'envoi. Vérifiez votre connexion."); bSup.disabled = false; });
+    });
+    return c;
+  }
+  $("btn-mes").addEventListener("click", ouvrirMes);
+  $("btn-retour").addEventListener("click", function () {
+    if (etat.profil && etat.tache) demarrerTravail(); else { remplirProfil(); montrer("profil"); }
+  });
 
   // ---------- Démarrage ----------
   if (etat.consentement && etat.consentement.version === C.VERSION_CONSENTEMENT) {

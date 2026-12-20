@@ -12,8 +12,9 @@
 </head>
 <body>
 <header class="entete">
-  <div class="marque"><span class="tif">ⵜⴰⵙⵓⵖⵍⵜ</span> <span>tasuɣelt</span></div>
+  <div class="marque"><span class="tif">ⵜⴰⵙⵓⵇⵇⵉⵍⵜ</span> <span>Tasuqqilt</span></div>
   <nav>
+    <button class="lien" id="btn-mes" hidden>Mes contributions</button>
     <button class="lien" id="btn-profil" hidden>Mon profil</button>
     <a class="lien" href="#apropos" id="lien-apropos">À propos</a>
   </nav>
@@ -43,19 +44,8 @@
   <!-- ========== 2. Profil et choix de la tâche ========== -->
   <section id="ecran-profil" class="ecran carte" hidden>
     <h1>Votre profil et votre tâche</h1>
+    <p class="petit">Commencez par choisir votre variété et votre écriture, puis la tâche.</p>
     <form id="form-profil" novalidate>
-      <fieldset>
-        <legend>Quelle traduction voulez-vous faire ?</legend>
-        <div class="choix-taches">
-          <label class="tuile"><input type="radio" name="tache" value="fr2ber" checked>
-            <span class="tuile-titre">Français → Amazigh</span>
-            <span class="tuile-texte">Nous vous proposons des phrases françaises, vous les traduisez en amazigh.</span></label>
-          <label class="tuile"><input type="radio" name="tache" value="ber2fr">
-            <span class="tuile-titre">Amazigh → Français</span>
-            <span class="tuile-texte">Vous écrivez une phrase de votre parler, puis vous la traduisez en français.</span></label>
-        </div>
-      </fieldset>
-
       <div class="grille">
         <label>Variété d'amazigh que vous écrivez <span class="req">*</span>
           <select id="p-variete" required>
@@ -96,6 +86,24 @@
             <option value="enseignant">Enseignant·e ou traducteur·rice</option>
           </select></label>
       </div>
+      <fieldset class="taches">
+        <legend>Que voulez-vous faire ?</legend>
+        <div class="choix-taches">
+          <label class="tuile"><input type="radio" name="tache" value="fr2ber" checked>
+            <span class="tuile-titre">Traduire des phrases proposées</span>
+            <span class="tuile-texte">Nous vous proposons des phrases françaises, vous les traduisez en amazigh.</span></label>
+          <label class="tuile"><input type="radio" name="tache" value="mot">
+            <span class="tuile-titre">Traduire des mots</span>
+            <span class="tuile-texte">Nous vous proposons des mots français courants, vous donnez le mot amazigh.</span></label>
+          <label class="tuile"><input type="radio" name="tache" value="fr_libre">
+            <span class="tuile-titre">Ma phrase française → amazigh</span>
+            <span class="tuile-texte">Vous écrivez une phrase en français, puis sa traduction en amazigh.</span></label>
+          <label class="tuile"><input type="radio" name="tache" value="ber2fr">
+            <span class="tuile-titre">Ma phrase amazighe → français</span>
+            <span class="tuile-texte">Vous écrivez une phrase de votre parler, puis sa traduction en français.</span></label>
+        </div>
+      </fieldset>
+
       <fieldset class="compte">
         <legend>Compte (facultatif)</legend>
         <div id="compte-anonyme">
@@ -134,9 +142,9 @@
     <div class="carte">
       <!-- Source française (tâche fr2ber) -->
       <div id="bloc-source-fr">
-        <div class="etiquette">Phrase française <span id="badge-double" class="badge" hidden title="Cette phrase est traduite par plusieurs personnes pour mesurer l'accord entre traducteurs.">traduite par plusieurs personnes</span></div>
+        <div class="etiquette"><span id="lab-source">Phrase française</span> <span id="badge-cat" class="badge gris" hidden></span><span id="badge-double" class="badge" hidden title="Cette phrase est traduite par plusieurs personnes pour mesurer l'accord entre traducteurs.">traduite par plusieurs personnes</span></div>
         <p id="phrase-fr" class="phrase"></p>
-        <p class="credit">Source : <a id="lien-source" target="_blank" rel="noopener">Tatoeba</a>, par <span id="auteur-source"></span> · CC BY 2.0 FR</p>
+        <p class="credit" id="credit-source">Source : <a id="lien-source" target="_blank" rel="noopener">Tatoeba</a>, par <span id="auteur-source"></span> · CC BY 2.0 FR</p>
       </div>
 
       <!-- Saisie amazighe -->
@@ -149,7 +157,7 @@
 
       <!-- Saisie française (tâche ber2fr) -->
       <div id="bloc-cible-fr" hidden>
-        <label class="etiquette" for="saisie-fr">Traduction en français</label>
+        <label class="etiquette" for="saisie-fr" id="lab-fr">Traduction en français</label>
         <textarea id="saisie-fr" rows="3" maxlength="400" autocomplete="off"></textarea>
         <label>Thème (facultatif)
           <select id="theme">
@@ -187,6 +195,18 @@
         <li>Passez sans hésiter une phrase que vous ne savez pas traduire.</li>
       </ul>
     </details>
+  </section>
+
+  <!-- ========== 4. Mes contributions ========== -->
+  <section id="ecran-mes" class="ecran" hidden>
+    <div class="barre-tache">
+      <h1 class="titre-mes">Mes contributions</h1>
+      <button class="lien" id="btn-retour">Retour à la traduction</button>
+    </div>
+    <p class="petit">Vous pouvez corriger ou supprimer vos envois. L'ancienne version est conservée pour le suivi du corpus.</p>
+    <p class="erreur" id="err-mes" hidden></p>
+    <p class="succes" id="ok-mes" hidden></p>
+    <div id="liste-mes"></div>
   </section>
 
   <!-- ========== À propos ========== -->

@@ -31,6 +31,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 fieldset{border:none;padding:0;margin:0 0 1rem}
 legend{font-weight:600;margin-bottom:.5rem}
 .choix-taches{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.taches{margin-top:1.2rem}
 .tuile{display:flex;flex-direction:column;border:2px solid var(--bord);border-radius:var(--rayon);padding:.9rem;cursor:pointer}
 .tuile input{position:absolute;opacity:0}
 .tuile:has(input:checked){border-color:var(--accent);background:#eef6f3}
@@ -69,3 +70,11 @@ textarea{font-size:1.2rem;resize:vertical}
 .ligne-compte{display:flex;gap:.5rem;align-items:center;margin-top:.4rem}
 .ligne-compte input{margin-top:0!important}
 .ligne-compte button{white-space:nowrap}
+.badge.gris{background:#e8e4dc;color:var(--texte)}
+.titre-mes{font-size:1.3rem;margin:0}
+.envoi{background:var(--carte);border:1px solid var(--bord);border-radius:var(--rayon);padding:.9rem 1.1rem;margin-bottom:.7rem}
+.envoi .meta{font-size:.8rem;color:var(--doux);margin-bottom:.3rem}
+.envoi .fr{margin:.1rem 0}
+.envoi .ber{font-family:"Noto Sans Tifinagh","Noto Sans",sans-serif;font-size:1.15rem;margin:.1rem 0 .4rem}
+.envoi .actions{margin-top:.4rem}
+.envoi textarea{font-size:1.05rem}

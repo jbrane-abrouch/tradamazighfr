@@ -2,8 +2,10 @@
 
 Site statique (GitHub Pages) qui recueille des traductions entre l'amazigh (Tifinagh ou latin) et le français, et les enregistre dans un Google Sheet par un Apps Script.
 
-- Deux tâches au choix du contributeur : **Français → Amazigh** (phrases Tatoeba) et **Amazigh → Français** (phrases écrites par le contributeur).
+- Quatre tâches au choix : traduire des **phrases proposées** (Tatoeba), traduire des **mots**, écrire **sa phrase française** et la traduire, écrire **sa phrase amazighe** et la traduire.
+- « Mes contributions » : chaque contributeur peut modifier ou supprimer ses envois (historique conservé).
 - Profil : variété, écriture, niveau, région, pseudonyme facultatif.
+- Compte facultatif : code à 6 chiffres envoyé par courriel, pour retrouver ses contributions sur plusieurs appareils.
 - Clavier virtuel Tifinagh (IRCAM) et latin (ɣ ɛ ḥ ṛ ṣ ṭ ḍ ẓ č ǧ).
 - Consentement explicite et licence CC BY 4.0.
 - Double traduction de 300 phrases pour mesurer l'accord entre contributeurs.

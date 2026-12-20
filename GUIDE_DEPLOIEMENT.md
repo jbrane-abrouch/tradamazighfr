@@ -18,6 +18,7 @@ Durée : environ 30 minutes. Il vous faut un compte Google et un compte GitHub.
 | `index.html`, `style.css`, `app.js` | Le site (aucune dépendance, aucun outil de compilation) |
 | `config.js` | **Les seuls réglages à modifier** : URL de l'Apps Script, jeton, contact |
 | `data/phrases.json` | 2 000 phrases françaises de Tatoeba, dont 300 marquées « double » |
+| `data/mots.json` | 1 346 mots français courants (noms, verbes, adjectifs, adverbes) tirés de Tatoeba, dont 201 marqués « double » |
 | `apps-script/Code.gs` | Le script à coller dans Google Apps Script |
 | `ATTRIBUTION.md` | Origine et licence des phrases sources |
 
@@ -111,6 +112,54 @@ Si l'envoi échoue :
 
 ---
 
+## Mise à jour : nouvelles tâches et « Mes contributions »
+
+1. **Apps Script** : remplacez tout `Code.gs` par la nouvelle version, enregistrez, exécutez **`installer`**, puis **Déployer → Gérer les déploiements → crayon → Nouvelle version → Déployer**.
+   `installer` ajoute l'onglet **Historique** et les colonnes `id_envoi` et `modifie_le`, et donne un `id_envoi` aux lignes déjà présentes pour qu'elles soient modifiables.
+2. **GitHub** : remplacez `index.html`, `app.js`, `style.css`, et ajoutez **`data/mots.json`** dans le dossier `data`. Rechargez avec **Ctrl + F5**.
+
+Ce qui change pour le contributeur :
+- il choisit d'abord sa variété et son écriture, puis une des **quatre tâches** :
+  **Traduire des phrases proposées**, **Traduire des mots**, **Ma phrase française → amazigh**, **Ma phrase amazighe → français** ;
+- le bouton **« Mes contributions »** affiche ses 300 derniers envois ; il peut les **modifier** (avec le clavier Tifinagh ou latin) ou les **supprimer** (deux clics). Le texte français des phrases et mots proposés ne se modifie pas.
+
+Dans le Sheet :
+- colonne `tache` : `fr2ber` (phrase proposée), `mot`, `fr_libre`, `ber2fr` ;
+- une modification remplace le texte et met `statut` à `modifie` ; une suppression met `statut` à `supprime` (la ligne reste, filtrez-la à l'export) ;
+- l'ancienne version de chaque envoi modifié ou supprimé est copiée dans l'onglet **Historique**.
+
+Un contributeur anonyme ne voit que les envois faits depuis son navigateur. Avec un compte vérifié, il les voit depuis tous ses appareils.
+
+## Mise à jour : compte facultatif par courriel
+
+Si votre site est déjà en ligne, quatre gestes suffisent :
+
+1. **Apps Script** : remplacez tout le contenu de `Code.gs` par la nouvelle version. Vérifiez la ligne `var JETON = "...";` (elle doit rester identique à `config.js`). Enregistrez.
+2. Exécutez de nouveau la fonction **`installer`**. Google demande une **nouvelle autorisation** (« Envoyer des e-mails en votre nom ») : acceptez-la. Le script ajoute les onglets **Comptes** et **Cles** et la colonne `compte_verifie` à l'onglet **Traductions**, sans toucher aux données existantes.
+3. **Déployer → Gérer les déploiements → crayon → Version : Nouvelle version → Déployer.** L'URL ne change pas.
+4. **GitHub** : remplacez `index.html`, `app.js`, `style.css` et `config.js` (**Add file → Upload files**, puis **Commit changes**). Rechargez le site avec **Ctrl + F5**.
+
+Le texte de consentement a changé (version `v2-2026-12`) : les visiteurs déjà venus devront le valider de nouveau.
+
+### Comment fonctionne le compte
+
+- Sans compte, le contributeur reçoit un identifiant anonyme, gardé par son navigateur.
+- Dans **« Mon profil »**, il peut taper son adresse électronique et cliquer sur **Recevoir un code**. Le script lui envoie un code à 6 chiffres, valable 15 minutes (5 essais au plus, 3 codes par heure et par adresse).
+- Une fois le code validé, le compte garde l'identifiant de l'appareil : les traductions déjà faites anonymement sur cet appareil restent liées au compte. Le navigateur reçoit une **clé secrète** et n'a plus rien à taper.
+- Sur un autre appareil, le contributeur retape son adresse et reçoit un nouveau code : il retrouve **le même identifiant**.
+- Un identifiant lié à un compte ne peut plus être utilisé sans la clé : personne ne peut envoyer de traductions au nom d'un autre contributeur vérifié.
+- La colonne `compte_verifie` de l'onglet **Traductions** vaut `oui` pour les envois faits depuis un compte vérifié.
+
+### Données personnelles
+
+- Les adresses électroniques sont seulement dans l'onglet **Comptes**. Il n'est **jamais** sauvegardé en CSV ni publié. Avant de publier le corpus, ne gardez que l'onglet **Traductions**, où il n'y a que l'identifiant.
+- L'onglet **Cles** ne contient que des empreintes (hachages) des clés, jamais les clés elles-mêmes.
+- Pour supprimer un contributeur : effacez sa ligne dans **Comptes**, ses lignes dans **Cles** et, s'il le demande, ses lignes dans **Traductions**.
+- Un compte Gmail gratuit envoie environ **100 courriels par jour** depuis Apps Script. Au-delà, le site invite à continuer sans compte.
+- Au Maroc, le traitement d'adresses électroniques relève de la loi 09-08 (CNDP). Renseignez-vous auprès de votre université avant un lancement public.
+
+---
+
 ## Ce que fait le site
 
 ### Les deux tâches au choix du contributeur
@@ -146,9 +195,9 @@ Si un contributeur abuse, filtrez ses lignes par `id_contributeur` et supprimez-
 
 ### Données enregistrées (onglet Traductions)
 
-`horodatage, id_contributeur, pseudo, tache, variete, ecriture, ecriture_detectee, niveau, region, formation, id_phrase, double, francais, amazigh, theme, remarque, duree_s, consentement, licence, statut`
+`horodatage, id_contributeur, pseudo, tache, variete, ecriture, ecriture_detectee, niveau, region, formation, id_phrase, double, francais, amazigh, theme, remarque, duree_s, consentement, licence, statut, compte_verifie`
 
-Aucun nom, courriel ni adresse IP n'est enregistré. `id_contributeur` est un identifiant aléatoire créé par le navigateur : le contributeur le voit sur son écran de profil et peut le donner pour demander la suppression de ses données.
+Aucun nom ni adresse IP n'est enregistré dans cet onglet. `id_contributeur` est un identifiant aléatoire créé par le navigateur, ou repris par le compte si le contributeur en crée un : le contributeur le voit sur son écran de profil et peut le donner pour demander la suppression de ses données.
 
 ### Sauvegarde dans Google Drive
 
@@ -171,7 +220,9 @@ ws = gc.open("Collecte amazigh-français").worksheet("Traductions")
 df = pd.DataFrame(ws.get_all_records())
 
 # Paires prêtes pour l'entraînement
-paires = df[df.statut != "rejete"][["tache", "variete", "ecriture", "francais", "amazigh", "id_phrase", "double"]]
+paires = df[~df.statut.isin(["rejete", "supprime"])][["tache", "variete", "ecriture", "francais", "amazigh", "id_phrase", "double"]]
+mots = paires[paires.tache == "mot"]          # lexique bilingue
+phrases = paires[paires.tache != "mot"]       # corpus parallèle
 
 # Phrases multi-références (accord entre contributeurs)
 multi = df[(df.double == "oui")].groupby("id_phrase").filter(lambda g: g.id_contributeur.nunique() >= 2)
