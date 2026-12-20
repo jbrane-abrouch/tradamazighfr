@@ -29,6 +29,55 @@
   $("aff-id").textContent = etat.id;
   $("compteur").textContent = etat.compteur;
 
+  // ---------- Appels au script ----------
+  // text/plain évite la requête préalable CORS, que Apps Script ne gère pas.
+  function appel(donnees) {
+    donnees.jeton = C.JETON;
+    return fetch(C.APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(donnees) })
+      .then(function (r) { return r.json(); });
+  }
+
+  // ---------- Compte facultatif ----------
+  function majCompte() {
+    var v = !!etat.cle;
+    $("compte-anonyme").hidden = v;
+    $("compte-verifie").hidden = !v;
+    $("aff-courriel").textContent = etat.courriel_masque || "";
+    $("aff-id").textContent = etat.id;
+  }
+  function msgCompte(m, ok) {
+    $("err-compte").hidden = !!ok || !m; $("ok-compte").hidden = !ok;
+    $(ok ? "ok-compte" : "err-compte").textContent = m || "";
+  }
+  $("btn-code").addEventListener("click", function () {
+    var c = $("c-courriel").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(c)) { msgCompte("Adresse électronique invalide."); return; }
+    if (!urlOk()) { msgCompte("Le site n'est pas encore relié au script."); return; }
+    var b = $("btn-code"); b.disabled = true;
+    appel({ action: "demanderCode", courriel: c, id_contributeur: etat.id }).then(function (r) {
+      if (!r.ok) { msgCompte(r.message || "Envoi du code impossible."); return; }
+      $("bloc-code").hidden = false; $("c-code").focus();
+      msgCompte("Code envoyé. Regardez votre boîte de réception (et les courriers indésirables).", true);
+    }).catch(function () { msgCompte("Échec de l'envoi. Vérifiez votre connexion."); })
+      .then(function () { b.disabled = false; });
+  });
+  $("btn-valider-code").addEventListener("click", function () {
+    var b = $("btn-valider-code"); b.disabled = true;
+    appel({ action: "verifierCode", courriel: $("c-courriel").value.trim(), code: $("c-code").value.trim(), id_contributeur: etat.id })
+      .then(function (r) {
+        if (!r.ok) { msgCompte(r.message || "Code refusé."); return; }
+        etat.id = r.id_contributeur; etat.cle = r.cle; etat.courriel_masque = r.courriel_masque;
+        sauver(); majCompte(); $("c-code").value = ""; $("bloc-code").hidden = true;
+        msgCompte("Compte vérifié. Vos traductions sont liées à votre compte.", true);
+      }).catch(function () { msgCompte("Échec de la vérification. Vérifiez votre connexion."); })
+      .then(function () { b.disabled = false; });
+  });
+  $("btn-deconnexion").addEventListener("click", function () {
+    delete etat.cle; delete etat.courriel_masque; etat.id = uuid(); etat.compteur = 0;
+    $("compteur").textContent = 0;
+    sauver(); majCompte(); msgCompte("Vous êtes déconnecté de cet appareil.", true);
+  });
+
   // ---------- Navigation entre écrans ----------
   function montrer(nom) {
     ["consentement", "profil", "travail"].forEach(function (n) { $("ecran-" + n).hidden = n !== nom; });
@@ -47,6 +96,7 @@
 
   // ---------- 2. Profil et tâche ----------
   function remplirProfil() {
+    majCompte(); msgCompte("");
     var p = etat.profil || {};
     ["variete", "ecriture", "niveau", "region", "pseudo", "formation"].forEach(function (k) { if (p[k]) $("p-" + k).value = p[k]; });
     var t = document.querySelector('input[name=tache][value="' + (etat.tache || "fr2ber") + '"]');
@@ -214,7 +264,7 @@
     if (type === "traduction") { var m = verifier(ber, fr); if (m) { erreur(m); return; } }
     var p = etat.profil;
     var donnees = {
-      jeton: C.JETON,
+      cle: etat.cle || "",
       piege: $("site-web").value,
       type: type,                                   // traduction | signalement
       tache: etat.tache,                            // fr2ber | ber2fr
@@ -232,11 +282,12 @@
       consentement: etat.consentement ? etat.consentement.version : ""
     };
     envoiEnCours = true; $("btn-envoyer").disabled = true;
-    // text/plain évite la requête préalable CORS, que Apps Script ne gère pas.
-    fetch(C.APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(donnees) })
-      .then(function (r) { return r.json(); })
+    appel(donnees)
       .then(function (rep) {
-        if (!rep.ok) { erreur(rep.message || "Envoi refusé."); $("btn-envoyer").disabled = false; return; }
+        if (!rep.ok) {
+          if (rep.code === "cle") { delete etat.cle; delete etat.courriel_masque; sauver(); }
+          erreur(rep.message || "Envoi refusé."); $("btn-envoyer").disabled = false; return;
+        }
         if (courante && etat.tache === "fr2ber") etat.faites.push(courante.id);
         if (type === "traduction") { etat.compteur++; $("compteur").textContent = etat.compteur; }
         sauver();

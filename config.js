@@ -15,7 +15,7 @@ window.CONFIG = {
   CIBLE_DOUBLE: 3,
 
   // Version du texte de consentement (enregistrée avec chaque envoi).
-  VERSION_CONSENTEMENT: "v1-2026-12",
+  VERSION_CONSENTEMENT: "v2-2026-12",
 
   // Contact affiché sur le site.
   CONTACT: "jbrane.abrouch@uit.ac.ma"

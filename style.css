@@ -64,3 +64,8 @@ textarea{font-size:1.2rem;resize:vertical}
 .apropos{font-size:.92rem}
 .pied{text-align:center;font-size:.8rem;color:var(--doux);padding:1.5rem}
 @media (max-width:600px){.grille,.choix-taches{grid-template-columns:1fr}.phrase{font-size:1.2rem}}
+.compte{border:1px solid var(--bord);border-radius:var(--rayon);padding:.9rem;margin-top:1rem}
+.compte legend{padding:0 .3rem}
+.ligne-compte{display:flex;gap:.5rem;align-items:center;margin-top:.4rem}
+.ligne-compte input{margin-top:0!important}
+.ligne-compte button{white-space:nowrap}

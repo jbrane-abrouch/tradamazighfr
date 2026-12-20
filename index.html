@@ -27,7 +27,8 @@
 
     <h2>Avant de commencer</h2>
     <ul class="points">
-      <li><strong>Ce que nous enregistrons :</strong> vos traductions, un identifiant anonyme créé par votre navigateur, et les informations de profil que vous choisissez de donner (variété, écriture, région, niveau). Aucun nom, courriel ou adresse IP n'est enregistré.</li>
+      <li><strong>Ce que nous enregistrons :</strong> vos traductions, un identifiant anonyme créé par votre navigateur, et les informations de profil que vous choisissez de donner (variété, écriture, région, niveau). Aucun nom ni adresse IP n'est enregistré, et aucune adresse électronique sauf si vous créez un compte (facultatif).</li>
+      <li><strong>Compte facultatif :</strong> vous pouvez traduire sans compte. Si vous le souhaitez, vous pouvez donner votre adresse électronique pour retrouver vos contributions sur d'autres appareils. Elle sert seulement à vous envoyer un code de connexion et, éventuellement, à vous remercier ou vous informer du projet. Elle est conservée à part et n'est jamais publiée avec le corpus.</li>
       <li><strong>Licence :</strong> vos traductions seront publiées sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">Creative Commons Attribution 4.0 (CC BY 4.0)</a>. Toute personne pourra les réutiliser, y compris pour entraîner des modèles, en citant le projet. Si vous donnez un pseudonyme, il pourra apparaître dans la liste des contributeurs.</li>
       <li><strong>Phrases françaises :</strong> elles viennent de <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR) ; leur auteur est indiqué sous chaque phrase.</li>
       <li><strong>Écrivez vous-même :</strong> n'utilisez pas de traducteur automatique et ne copiez pas de textes protégés.</li>
@@ -95,7 +96,27 @@
             <option value="enseignant">Enseignant·e ou traducteur·rice</option>
           </select></label>
       </div>
-      <p class="petit">Votre identifiant anonyme : <code id="aff-id"></code></p>
+      <fieldset class="compte">
+        <legend>Compte (facultatif)</legend>
+        <div id="compte-anonyme">
+          <p class="petit">Vous pouvez traduire sans compte. Avec votre adresse électronique, vous recevez un code et vous retrouvez vos contributions sur tous vos appareils.</p>
+          <div class="ligne-compte">
+            <input id="c-courriel" type="email" maxlength="254" placeholder="votre.adresse@gmail.com" autocomplete="email">
+            <button type="button" id="btn-code" class="secondaire">Recevoir un code</button>
+          </div>
+          <div class="ligne-compte" id="bloc-code" hidden>
+            <input id="c-code" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code">
+            <button type="button" id="btn-valider-code" class="secondaire">Valider</button>
+          </div>
+        </div>
+        <div id="compte-verifie" hidden>
+          <p>Compte vérifié : <strong id="aff-courriel"></strong></p>
+          <button type="button" id="btn-deconnexion" class="lien">Se déconnecter de cet appareil</button>
+        </div>
+        <p class="erreur" id="err-compte" hidden></p>
+        <p class="succes" id="ok-compte" hidden></p>
+      </fieldset>
+      <p class="petit">Votre identifiant de contributeur : <code id="aff-id"></code></p>
       <p class="erreur" id="err-profil" hidden></p>
       <button type="submit" class="principal">Commencer</button>
     </form>
