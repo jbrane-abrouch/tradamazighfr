@@ -78,3 +78,4 @@ textarea{font-size:1.2rem;resize:vertical}
 .envoi .ber{font-family:"Noto Sans Tifinagh","Noto Sans",sans-serif;font-size:1.15rem;margin:.1rem 0 .4rem}
 .envoi .actions{margin-top:.4rem}
 .envoi textarea{font-size:1.05rem}
+[dir=rtl],[lang=ar]{font-family:"Noto Sans Arabic","Noto Sans",system-ui,sans-serif}

@@ -100,13 +100,15 @@
     majCompte(); msgCompte("");
     var p = etat.profil || {};
     ["variete", "ecriture", "niveau", "region", "pseudo", "formation"].forEach(function (k) { if (p[k]) $("p-" + k).value = p[k]; });
+    $("p-langue").value = p.langue || "fr";
     var t = document.querySelector('input[name=tache][value="' + (etat.tache || "fr2ber") + '"]');
     if (t) t.checked = true;
+    majTuiles();
   }
   $("form-profil").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var p = {};
-    ["variete", "ecriture", "niveau", "region", "pseudo", "formation"].forEach(function (k) { p[k] = $("p-" + k).value.trim(); });
+    ["langue", "variete", "ecriture", "niveau", "region", "pseudo", "formation"].forEach(function (k) { p[k] = $("p-" + k).value.trim(); });
     if (!p.variete || !p.ecriture || !p.niveau) {
       $("err-profil").textContent = "Choisissez la variété, l'écriture et votre niveau.";
       $("err-profil").hidden = false; return;
@@ -153,11 +155,16 @@
   });
 
   // ---------- Données ----------
-  var SOURCES = { fr2ber: "data/phrases.json", mot: "data/mots.json" };
+  // Fichiers de phrases et de mots par tâche et par langue (pas encore de liste de mots en arabe).
+  var SOURCES = {
+    fr2ber: { fr: "data/phrases.json", en: "data/phrases_en.json", ar: "data/phrases_ar.json" },
+    mot: { fr: "data/mots.json", en: "data/mots_en.json" }
+  };
   var listes = {};
-  function chargerListe(tache) {
-    if (listes[tache]) return Promise.resolve();
-    return fetch(SOURCES[tache]).then(function (r) { return r.json(); }).then(function (d) { listes[tache] = d; });
+  function chargerListe(tache, langue) {
+    var url = SOURCES[tache][langue];
+    if (listes[url]) return Promise.resolve(listes[url]);
+    return fetch(url).then(function (r) { return r.json(); }).then(function (d) { listes[url] = d; return d; });
   }
   function chargerStats() {
     if (!urlOk()) return Promise.resolve();
@@ -194,12 +201,42 @@
 
   // ---------- 3. Travail ----------
   var NOMS_VARIETE = { zgh: "Tamazight standard", shi: "Tachelhit", tzm: "Tamazight Atlas central", rif: "Tarifit", kab: "Taqbaylit", shy: "Tachawit", taq: "Touareg", autre: "Autre variété" };
-  var NOMS_TACHE = { fr2ber: "Phrases proposées", mot: "Mots proposés", fr_libre: "Ma phrase française → amazigh", ber2fr: "Ma phrase amazighe → français" };
+  var LANGUES = {
+    fr: { nom: "français", en: "en français", phrase: "Phrase française", mot: "Mot français", dir: "ltr" },
+    en: { nom: "anglais", en: "en anglais", phrase: "Phrase anglaise", mot: "Mot anglais", dir: "ltr" },
+    ar: { nom: "arabe", en: "en arabe", phrase: "Phrase arabe", mot: "Mot arabe", dir: "rtl" }
+  };
+  function L(code) { return LANGUES[code] || LANGUES.fr; }
+  function langue() { return (etat.profil && etat.profil.langue) || "fr"; }
+  function nomTache(t, l) {
+    return { fr2ber: "Phrases proposées (" + L(l).nom + ")", mot: "Mots proposés (" + L(l).nom + ")",
+      fr_libre: "Ma phrase " + L(l).en + " → amazigh", ber2fr: "Ma phrase amazighe → " + L(l).nom }[t] || t;
+  }
+  // Textes des tuiles selon la langue choisie ; la tâche « mots » n'existe pas encore en arabe.
+  function majTuiles() {
+    var l = $("p-langue").value || "fr", x = L(l);
+    $("tt-fr2ber").textContent = "Nous vous proposons des phrases " + x.en + ", vous les traduisez en amazigh.";
+    $("tt-mot").textContent = "Nous vous proposons des mots courants " + x.en + ", vous donnez le mot amazigh.";
+    $("tn-fr_libre").textContent = "Ma phrase " + x.en + " → amazigh";
+    $("tt-fr_libre").textContent = "Vous écrivez une phrase " + x.en + ", puis sa traduction en amazigh.";
+    $("tn-ber2fr").textContent = "Ma phrase amazighe → " + x.nom;
+    $("tt-ber2fr").textContent = "Vous écrivez une phrase de votre parler, puis sa traduction " + x.en + ".";
+    var sansMots = !SOURCES.mot[l];
+    $("tuile-mot").hidden = sansMots;
+    if (sansMots && document.querySelector("input[name=tache]:checked").value === "mot")
+      document.querySelector("input[name=tache][value=fr2ber]").checked = true;
+  }
+  $("p-langue").addEventListener("change", majTuiles);
   function proposee() { return etat.tache === "fr2ber" || etat.tache === "mot"; }
 
   function demarrerTravail() {
-    var p = etat.profil, t = etat.tache, prop = proposee();
-    $("aff-tache").textContent = NOMS_TACHE[t];
+    var p = etat.profil, t = etat.tache;
+    var lg = langue(), x = L(lg);
+    if (t === "mot" && !SOURCES.mot[lg]) { t = etat.tache = "fr2ber"; sauver(); }
+    var prop = proposee();
+    $("aff-tache").textContent = nomTache(t, lg);
+    // Sens d'écriture et langue des champs (l'arabe s'écrit de droite à gauche).
+    [$("phrase-fr"), $("saisie-fr")].forEach(function (e) { e.dir = x.dir; e.lang = lg; });
     $("aff-variete").textContent = NOMS_VARIETE[p.variete] + " · " + (p.ecriture === "tfng" ? "Tifinagh" : "Latin");
     $("bloc-source-fr").hidden = !prop;
     $("bloc-cible-fr").hidden = prop;
@@ -207,12 +244,12 @@
     var carte = $("lab-ber").parentNode;
     if (t === "fr_libre") carte.insertBefore($("bloc-cible-fr"), $("lab-ber"));
     else carte.insertBefore($("bloc-cible-fr"), $("remarque").previousElementSibling.previousElementSibling);
-    $("lab-fr").textContent = t === "fr_libre" ? "Votre phrase en français (écrite par vous)" : "Traduction en français";
+    $("lab-fr").textContent = t === "fr_libre" ? "Votre phrase " + x.en + " (écrite par vous)" : "Traduction " + x.en;
     $("btn-passer").hidden = !prop;
     $("btn-signaler").hidden = !prop;
     $("btn-passer").textContent = t === "mot" ? "Autre mot" : "Autre phrase";
     $("btn-signaler").textContent = t === "mot" ? "Mot à signaler" : "Phrase à signaler";
-    $("lab-source").textContent = t === "mot" ? "Mot français" : "Phrase française";
+    $("lab-source").textContent = t === "mot" ? x.mot : x.phrase;
     $("credit-source").hidden = t === "mot";
     $("lab-ber").textContent = t === "mot" ? "Le mot en amazigh" : (t === "ber2fr" ? "Votre phrase en amazigh (écrite par vous)" : "Votre traduction en amazigh");
     $("saisie-ber").rows = t === "mot" ? 1 : 3;
@@ -224,7 +261,7 @@
     montrer("travail");
     if (prop) {
       $("phrase-fr").textContent = "Chargement…"; $("btn-envoyer").disabled = true;
-      Promise.all([chargerListe(t), chargerStats()]).then(function () { construireFile(listes[t]); suivante(); })
+      Promise.all([chargerListe(t, lg), chargerStats()]).then(function (r) { construireFile(r[0]); suivante(); })
         .catch(function () { erreur("Impossible de charger la liste. Rechargez la page."); });
     } else { courante = null; nouvelleSaisie(); }
   }
@@ -263,15 +300,18 @@
   }
 
   // Contrôles communs à l'envoi et à la modification.
-  function verifierCouple(tache, ber, fr, ecriture) {
+  function verifierCouple(tache, ber, fr, ecriture, lg) {
     var min = tache === "mot" ? 1 : 2;
     if (ber.length < min) return tache === "mot" ? "Écrivez le mot en amazigh." : "Écrivez la phrase en amazigh.";
     if (ecritureDetectee(ber) !== ecriture) return ecriture === "tfng"
       ? "L'écriture choisie est le Tifinagh, mais le texte contient des lettres latines. Utilisez le clavier Tifinagh ou changez d'écriture dans votre profil."
       : "L'écriture choisie est l'écriture latine, mais le texte contient du Tifinagh. Changez d'écriture dans votre profil si besoin.";
-    if (fr.length < min) return "Écrivez le texte en français.";
-    if (/[\u2D30-\u2D7F]/.test(fr)) return "Le texte français contient des lettres Tifinagh.";
-    if (fr.toLowerCase() === ber.toLowerCase()) return "Le texte amazigh est identique au texte français.";
+    if (fr.length < min) return "Écrivez le texte " + L(lg).en + ".";
+    if (/[\u2D30-\u2D7F]/.test(fr)) return "Le texte " + L(lg).en + " contient des lettres Tifinagh.";
+    var arabe = /[\u0600-\u06FF]/.test(fr), latin = /[A-Za-z\u00C0-\u00FF]/.test(fr);
+    if (lg === "ar" ? !arabe : (!latin || arabe))
+      return lg === "ar" ? "Écrivez le texte arabe en lettres arabes." : "Écrivez le texte " + L(lg).en + " en lettres latines.";
+    if (fr.toLowerCase() === ber.toLowerCase()) return "Le texte amazigh est identique au texte " + L(lg).nom + ".";
     return null;
   }
 
@@ -281,7 +321,7 @@
     var prop = proposee();
     var ber = $("saisie-ber").value.trim().replace(/\s+/g, " ");
     var fr = prop && courante ? courante.fr : $("saisie-fr").value.trim().replace(/\s+/g, " ");
-    if (type === "traduction") { var m = verifierCouple(etat.tache, ber, fr, etat.profil.ecriture); if (m) { erreur(m); return; } }
+    if (type === "traduction") { var m = verifierCouple(etat.tache, ber, fr, etat.profil.ecriture, langue()); if (m) { erreur(m); return; } }
     var p = etat.profil;
     var donnees = {
       cle: etat.cle || "",
@@ -293,7 +333,8 @@
       region: p.region, formation: p.formation,
       id_phrase: prop && courante ? courante.id : "",
       double: !!(prop && courante && courante.double),
-      francais: fr,
+      langue: langue(),
+      autre_langue: fr,
       amazigh: ber,
       theme: prop ? "" : $("theme").value,
       remarque: $("remarque").value.trim(),
@@ -351,10 +392,10 @@
   function carteEnvoi(e) {
     var c = el("div", "envoi");
     var date = new Date(e.date);
-    c.appendChild(el("div", "meta", (NOMS_TACHE[e.tache] || e.tache) + " · " + (NOMS_VARIETE[e.variete] || e.variete) + " · " +
+    c.appendChild(el("div", "meta", nomTache(e.tache, e.langue) + " · " + (NOMS_VARIETE[e.variete] || e.variete) + " · " +
       (isNaN(date) ? "" : date.toLocaleDateString("fr-FR")) + (e.modifie ? " · modifié" : "")));
     var vue = el("div");
-    vue.appendChild(el("p", "fr", e.francais));
+    var pFr = el("p", "fr", e.autre_langue); pFr.dir = L(e.langue).dir; vue.appendChild(pFr);
     vue.appendChild(el("p", "ber", e.amazigh));
     if (e.remarque) vue.appendChild(el("p", "petit", "Remarque : " + e.remarque));
     var act = el("div", "actions");
@@ -364,11 +405,12 @@
 
     var edition = el("div"); edition.hidden = true;
     var libre = e.tache === "fr_libre" || e.tache === "ber2fr";
-    var tFr = el("textarea"); tFr.rows = 2; tFr.maxLength = 400; tFr.value = e.francais;
+    var tFr = el("textarea"); tFr.rows = 2; tFr.maxLength = 400; tFr.value = e.autre_langue; tFr.dir = L(e.langue).dir;
     var tBer = el("textarea"); tBer.rows = 2; tBer.maxLength = 400; tBer.value = e.amazigh; tBer.spellcheck = false;
     var tRem = el("input"); tRem.maxLength = 200; tRem.value = e.remarque || ""; tRem.placeholder = "Remarque (facultatif)";
-    if (libre) { edition.appendChild(el("label", "etiquette", "Français")); edition.appendChild(tFr); }
-    else edition.appendChild(el("p", "fr", e.francais));
+    var nomL = L(e.langue).nom; nomL = nomL.charAt(0).toUpperCase() + nomL.slice(1);
+    if (libre) { edition.appendChild(el("label", "etiquette", nomL)); edition.appendChild(tFr); }
+    else { var pF = el("p", "fr", e.autre_langue); pF.dir = L(e.langue).dir; edition.appendChild(pF); }
     edition.appendChild(el("label", "etiquette", "Amazigh")); edition.appendChild(tBer);
     var kb = el("div", "clavier"); remplirClavier(kb, e.ecriture, tBer); edition.appendChild(kb);
     edition.appendChild(el("label", "etiquette", "Remarque")); edition.appendChild(tRem);
@@ -380,10 +422,10 @@
     bMod.addEventListener("click", function () { vue.hidden = true; edition.hidden = false; tBer.focus(); });
     bAnn.addEventListener("click", function () { vue.hidden = false; edition.hidden = true; });
     bOk.addEventListener("click", function () {
-      var ber = tBer.value.trim().replace(/\s+/g, " "), fr = libre ? tFr.value.trim().replace(/\s+/g, " ") : e.francais;
-      var m = verifierCouple(e.tache, ber, fr, e.ecriture); if (m) { msgMes(m); return; }
+      var ber = tBer.value.trim().replace(/\s+/g, " "), fr = libre ? tFr.value.trim().replace(/\s+/g, " ") : e.autre_langue;
+      var m = verifierCouple(e.tache, ber, fr, e.ecriture, e.langue); if (m) { msgMes(m); return; }
       bOk.disabled = true;
-      appel({ action: "modifier", id_contributeur: etat.id, cle: etat.cle || "", id_envoi: e.id_envoi, amazigh: ber, francais: fr, remarque: tRem.value.trim() })
+      appel({ action: "modifier", id_contributeur: etat.id, cle: etat.cle || "", id_envoi: e.id_envoi, amazigh: ber, autre_langue: fr, remarque: tRem.value.trim() })
         .then(function (r) {
           if (!r.ok) { msgMes(r.message || "Modification refusée."); return; }
           msgMes("Modification enregistrée.", true); ouvrirMes();

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tasuqqilt · Collecte de traductions amazigh–français</title>
-<meta name="description" content="Contribuez à un corpus libre de traductions entre l'amazigh et le français pour la recherche en traduction automatique.">
+<title>Tasuɣelt · Collecte de traductions amazigh–français, anglais, arabe</title>
+<meta name="description" content="Contribuez à un corpus libre de traductions entre l'amazigh et le français, l'anglais ou l'arabe pour la recherche en traduction automatique.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tifinagh&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tifinagh&family=Noto+Sans+Arabic:wght@400;600&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,14 +24,14 @@
   <!-- ========== 1. Accueil et consentement ========== -->
   <section id="ecran-consentement" class="ecran carte">
     <h1>Aidez la traduction automatique de l'amazigh</h1>
-    <p>Ce site recueille des traductions entre l'<strong>amazigh</strong> (en Tifinagh ou en caractères latins) et le <strong>français</strong>. Elles serviront à entraîner et à évaluer des systèmes de traduction automatique dans un projet de recherche universitaire.</p>
+    <p>Ce site recueille des traductions entre l'<strong>amazigh</strong> (en Tifinagh ou en caractères latins) et le <strong>français</strong>, l'<strong>anglais</strong> ou l'<strong>arabe</strong>. Elles serviront à entraîner et à évaluer des systèmes de traduction automatique dans un projet de recherche universitaire.</p>
 
     <h2>Avant de commencer</h2>
     <ul class="points">
       <li><strong>Ce que nous enregistrons :</strong> vos traductions, un identifiant anonyme créé par votre navigateur, et les informations de profil que vous choisissez de donner (variété, écriture, région, niveau). Aucun nom ni adresse IP n'est enregistré, et aucune adresse électronique sauf si vous créez un compte (facultatif).</li>
       <li><strong>Compte facultatif :</strong> vous pouvez traduire sans compte. Si vous le souhaitez, vous pouvez donner votre adresse électronique pour retrouver vos contributions sur d'autres appareils. Elle sert seulement à vous envoyer un code de connexion et, éventuellement, à vous remercier ou vous informer du projet. Elle est conservée à part et n'est jamais publiée avec le corpus.</li>
       <li><strong>Licence :</strong> vos traductions seront publiées sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">Creative Commons Attribution 4.0 (CC BY 4.0)</a>. Toute personne pourra les réutiliser, y compris pour entraîner des modèles, en citant le projet. Si vous donnez un pseudonyme, il pourra apparaître dans la liste des contributeurs.</li>
-      <li><strong>Phrases françaises :</strong> elles viennent de <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR) ; leur auteur est indiqué sous chaque phrase.</li>
+      <li><strong>Phrases proposées :</strong> les phrases françaises, anglaises et arabes viennent de <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR) ; leur auteur est indiqué sous chaque phrase.</li>
       <li><strong>Écrivez vous-même :</strong> n'utilisez pas de traducteur automatique et ne copiez pas de textes protégés.</li>
       <li><strong>Retrait :</strong> vous pouvez demander la suppression de vos contributions en écrivant à <span class="contact"></span> avec votre identifiant de contributeur.</li>
     </ul>
@@ -47,6 +47,12 @@
     <p class="petit">Commencez par choisir votre variété et votre écriture, puis la tâche.</p>
     <form id="form-profil" novalidate>
       <div class="grille">
+        <label>Langue de travail avec l'amazigh <span class="req">*</span>
+          <select id="p-langue" required>
+            <option value="fr">Français</option>
+            <option value="en">Anglais (English)</option>
+            <option value="ar">Arabe (العربية)</option>
+          </select></label>
         <label>Variété d'amazigh que vous écrivez <span class="req">*</span>
           <select id="p-variete" required>
             <option value="">— Choisir —</option>
@@ -91,16 +97,16 @@
         <div class="choix-taches">
           <label class="tuile"><input type="radio" name="tache" value="fr2ber" checked>
             <span class="tuile-titre">Traduire des phrases proposées</span>
-            <span class="tuile-texte">Nous vous proposons des phrases françaises, vous les traduisez en amazigh.</span></label>
-          <label class="tuile"><input type="radio" name="tache" value="mot">
+            <span class="tuile-texte" id="tt-fr2ber">Nous vous proposons des phrases en français, vous les traduisez en amazigh.</span></label>
+          <label class="tuile" id="tuile-mot"><input type="radio" name="tache" value="mot">
             <span class="tuile-titre">Traduire des mots</span>
-            <span class="tuile-texte">Nous vous proposons des mots français courants, vous donnez le mot amazigh.</span></label>
+            <span class="tuile-texte" id="tt-mot">Nous vous proposons des mots courants en français, vous donnez le mot amazigh.</span></label>
           <label class="tuile"><input type="radio" name="tache" value="fr_libre">
-            <span class="tuile-titre">Ma phrase française → amazigh</span>
-            <span class="tuile-texte">Vous écrivez une phrase en français, puis sa traduction en amazigh.</span></label>
+            <span class="tuile-titre" id="tn-fr_libre">Ma phrase en français → amazigh</span>
+            <span class="tuile-texte" id="tt-fr_libre">Vous écrivez une phrase en français, puis sa traduction en amazigh.</span></label>
           <label class="tuile"><input type="radio" name="tache" value="ber2fr">
-            <span class="tuile-titre">Ma phrase amazighe → français</span>
-            <span class="tuile-texte">Vous écrivez une phrase de votre parler, puis sa traduction en français.</span></label>
+            <span class="tuile-titre" id="tn-ber2fr">Ma phrase amazighe → français</span>
+            <span class="tuile-texte" id="tt-ber2fr">Vous écrivez une phrase de votre parler, puis sa traduction en français.</span></label>
         </div>
       </fieldset>
 
@@ -212,12 +218,12 @@
   <!-- ========== À propos ========== -->
   <section id="apropos" class="carte apropos">
     <h2>À propos du projet</h2>
-    <p>Projet de recherche universitaire sur la traduction automatique entre l'amazigh et le français. Les données recueillies forment un corpus parallèle publié sous licence libre, avec la liste des contributeurs qui le souhaitent.</p>
+    <p>Projet de recherche universitaire sur la traduction automatique entre l'amazigh et le français, l'anglais et l'arabe. Les données recueillies forment un corpus parallèle publié sous licence libre, avec la liste des contributeurs qui le souhaitent.</p>
     <p>Contact : <span class="contact"></span></p>
   </section>
 </main>
 
-<footer class="pied">Contributions sous CC BY 4.0 · Phrases françaises : Tatoeba (CC BY 2.0 FR)</footer>
+<footer class="pied">Contributions sous CC BY 4.0 · Phrases proposées : Tatoeba (CC BY 2.0 FR)</footer>
 
 <script src="config.js"></script>
 <script src="app.js"></script>
